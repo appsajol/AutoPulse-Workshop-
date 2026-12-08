@@ -2,6 +2,50 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      /**
+       * Defensive polyfill for window.fetch:
+       * In sandboxed environments and strict mode, browser extensions (e.g., request interceptors,
+       * header tools, adblockers) attempt `window.fetch = ...`. When fetch has only a getter on
+       * Window.prototype, direct assignment throws 'TypeError: Cannot set property fetch of #<Window> which has only a getter'.
+       * Providing an explicit configurable getter/setter on window prevents this fatal crash.
+       */
+      (function() {
+        try {
+          var origFetch = typeof window.fetch === 'function' ? window.fetch.bind(window) : null;
+          var currentFetch = origFetch;
+
+          Object.defineProperty(window, 'fetch', {
+            get: function() {
+              return currentFetch;
+            },
+            set: function(fn) {
+              currentFetch = fn;
+            },
+            configurable: true,
+            enumerable: true,
+          });
+
+          if (typeof window.Window !== 'undefined' && window.Window.prototype) {
+            var protoDesc = Object.getOwnPropertyDescriptor(window.Window.prototype, 'fetch');
+            if (protoDesc && !protoDesc.set && protoDesc.configurable) {
+              Object.defineProperty(window.Window.prototype, 'fetch', {
+                get: function() {
+                  return currentFetch;
+                },
+                set: function(fn) {
+                  currentFetch = fn;
+                },
+                configurable: true,
+                enumerable: true,
+              });
+            }
+          }
+        } catch (e) {
+          // Gracefully continue
+        }
+      })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>AutoPulse Workshop Management System</title>
     <meta name="description" content="Production-ready Vehicle Workshop Management, Inventory, Parts Issue, and Billing System powered by Supabase with live stock tracking and printable Job Cards." />

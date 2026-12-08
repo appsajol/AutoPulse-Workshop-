@@ -8,6 +8,7 @@ import {
 } from '../lib/supabase';
 import { WorkshopUser } from '../types/workshop';
 import { UserManagementTab } from './UserManagementTab';
+import schemaSql from '../data/supabase_schema.sql?raw';
 import {
   Settings,
   Database,
@@ -95,8 +96,11 @@ export const SupabaseConfigModal: React.FC<SupabaseConfigModalProps> = ({
 
   const handleCopySql = async () => {
     try {
-      const response = await fetch('/supabase_schema.sql');
-      const text = await response.text();
+      let text = schemaSql;
+      if (!text) {
+        const response = await fetch('/supabase_schema.sql');
+        text = await response.text();
+      }
       await navigator.clipboard.writeText(text);
       setCopied(true);
       setTimeout(() => setCopied(false), 3000);
@@ -106,10 +110,20 @@ export const SupabaseConfigModal: React.FC<SupabaseConfigModalProps> = ({
   };
 
   const handleDownloadSql = () => {
-    const link = document.createElement('a');
-    link.href = '/supabase_schema.sql';
-    link.download = 'autopulse_workshop_schema.sql';
-    link.click();
+    try {
+      const blob = new Blob([schemaSql], { type: 'text/sql' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'autopulse_workshop_schema.sql';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch {
+      const link = document.createElement('a');
+      link.href = '/supabase_schema.sql';
+      link.download = 'autopulse_workshop_schema.sql';
+      link.click();
+    }
   };
 
   const handleResetSeedData = async () => {
