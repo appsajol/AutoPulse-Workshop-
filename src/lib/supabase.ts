@@ -155,7 +155,7 @@ export const testSupabaseConnection = async (
 };
 
 // Production Wipe Migration Flag
-const PROD_CLEAN_VERSION = 'autopulse_prod_clean_v3_ready';
+const PROD_CLEAN_VERSION = 'autopulse_prod_clean_v4_manual_login';
 
 // Helper to initialize local storage cleanly for live production use
 const initLocalStorageIfEmpty = () => {
@@ -171,7 +171,7 @@ const initLocalStorageIfEmpty = () => {
     localStorage.setItem(KEYS.JOB_CARDS, JSON.stringify(INITIAL_JOB_CARDS));
     localStorage.setItem(KEYS.TRANSACTIONS, JSON.stringify(INITIAL_STOCK_TRANSACTIONS));
 
-    // Ensure Sajol is configured as the active Main Administrator
+    // Ensure Sajol is configured as the Main Administrator in users registry
     const mainAdmin: WorkshopUser = {
       id: 'u1000000-0000-0000-0000-000000000001',
       name: 'Sajol',
@@ -186,7 +186,8 @@ const initLocalStorageIfEmpty = () => {
       last_login: new Date().toISOString(),
     };
     localStorage.setItem(KEYS.USERS, JSON.stringify([mainAdmin]));
-    localStorage.setItem(KEYS.CURRENT_USER, JSON.stringify(mainAdmin));
+    // Require explicit user login (Do NOT auto-login)
+    localStorage.removeItem(KEYS.CURRENT_USER);
     localStorage.setItem('autopulse_prod_wipe_flag', PROD_CLEAN_VERSION);
     return;
   }
@@ -210,7 +211,7 @@ const initLocalStorageIfEmpty = () => {
     localStorage.setItem(KEYS.TRANSACTIONS, JSON.stringify(INITIAL_STOCK_TRANSACTIONS));
   }
   
-  // Ensure Main Admin Sajol always exists
+  // Ensure Main Admin Sajol always exists in users
   const rawUsers = localStorage.getItem(KEYS.USERS);
   let usersList: WorkshopUser[] = rawUsers ? JSON.parse(rawUsers) : [];
   const sajolExists = usersList.some((u) => u.username.toLowerCase() === 'sajol');
@@ -231,14 +232,6 @@ const initLocalStorageIfEmpty = () => {
     };
     usersList = [mainAdmin, ...usersList];
     localStorage.setItem(KEYS.USERS, JSON.stringify(usersList));
-  }
-
-  // If no session exists, default current user to Sajol (Main Admin)
-  if (!localStorage.getItem(KEYS.CURRENT_USER)) {
-    const activeAdmin = usersList.find((u) => u.username.toLowerCase() === 'sajol') || usersList[0];
-    if (activeAdmin) {
-      localStorage.setItem(KEYS.CURRENT_USER, JSON.stringify(activeAdmin));
-    }
   }
 };
 
