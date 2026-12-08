@@ -223,11 +223,15 @@ export const PartsIssueModule: React.FC<PartsIssueModuleProps> = ({
               onChange={(e) => setSelectedJobCardId(e.target.value)}
               className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold text-blue-700 focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all"
             >
-              {jobCards.map((jc) => (
-                <option key={jc.id} value={jc.id}>
-                  {jc.job_card_no} — {jc.vehicle?.registration_no} ({jc.vehicle?.make} {jc.vehicle?.model}) • {jc.status}
-                </option>
-              ))}
+              {jobCards.length === 0 ? (
+                <option value="">-- No Active Job Cards in System --</option>
+              ) : (
+                jobCards.map((jc) => (
+                  <option key={jc.id} value={jc.id}>
+                    {jc.job_card_no} — {jc.vehicle?.registration_no} ({jc.vehicle?.make} {jc.vehicle?.model}) • {jc.status}
+                  </option>
+                ))
+              )}
             </select>
           </div>
 
@@ -317,11 +321,15 @@ export const PartsIssueModule: React.FC<PartsIssueModuleProps> = ({
                   onChange={(e) => setSelectedPartId(e.target.value)}
                   className="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-medium focus:ring-2 focus:ring-blue-500 focus:bg-white"
                 >
-                  {parts.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      [{p.item_code}] {p.description} (Stock: {p.current_stock} {p.unit_of_measure}s)
-                    </option>
-                  ))}
+                  {parts.length === 0 ? (
+                    <option value="">-- No Items in Parts Master --</option>
+                  ) : (
+                    parts.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        [{p.item_code}] {p.description} (Stock: {p.current_stock} {p.unit_of_measure}s)
+                      </option>
+                    ))
+                  )}
                 </select>
               </div>
 

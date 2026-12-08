@@ -70,7 +70,7 @@ export const JobCardCreateModal: React.FC<JobCardCreateModalProps> = ({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   // Vehicle selection mode: 'existing' or 'new'
-  const [vehicleMode, setVehicleMode] = useState<'existing' | 'new'>('existing');
+  const [vehicleMode, setVehicleMode] = useState<'existing' | 'new'>(vehicles.length > 0 ? 'existing' : 'new');
   const [selectedVehicleId, setSelectedVehicleId] = useState<string>(vehicles[0]?.id || '');
 
   // New Customer & Vehicle fields
@@ -82,33 +82,26 @@ export const JobCardCreateModal: React.FC<JobCardCreateModalProps> = ({
   const [newRegNo, setNewRegNo] = useState('');
   const [newMake, setNewMake] = useState('Toyota');
   const [newModel, setNewModel] = useState('');
-  const [newYear, setNewYear] = useState<number>(2022);
+  const [newYear, setNewYear] = useState<number>(new Date().getFullYear());
   const [newChassisNo, setNewChassisNo] = useState('');
   const [newEngineNo, setNewEngineNo] = useState('');
-  const [newColor, setNewColor] = useState('Silver');
+  const [newColor, setNewColor] = useState('White');
   const [newFuelType, setNewFuelType] = useState<FuelType>('Petrol');
 
   // Job Details
-  const [odometerIn, setOdometerIn] = useState<number>(45000);
+  const [odometerIn, setOdometerIn] = useState<number>(0);
   const [fuelLevel, setFuelLevel] = useState<'E' | '1/4' | '1/2' | '3/4' | 'F'>('1/2');
   const [workNature, setWorkNature] = useState<WorkNature>('Scheduled Maintenance');
   const [systemSection, setSystemSection] = useState<SystemSection>('Engine & Powertrain');
   const [assignedMechanicId, setAssignedMechanicId] = useState<string>(mechanics[0]?.id || '');
 
   // Complaints
-  const [complaints, setComplaints] = useState<string[]>(['Periodic 45,000 km Service', 'Inspect front brakes']);
+  const [complaints, setComplaints] = useState<string[]>([]);
   const [complaintInput, setComplaintInput] = useState('');
   const [diagnosisNotes, setDiagnosisNotes] = useState('');
 
   // Labor Items
-  const [laborItems, setLaborItems] = useState<Array<{ description: string; hours: number; hourly_rate: number; amount: number }>>([
-    {
-      description: 'Standard Periodic Service & Multi-point Vehicle Inspection',
-      hours: 1.5,
-      hourly_rate: 65,
-      amount: 97.5,
-    },
-  ]);
+  const [laborItems, setLaborItems] = useState<Array<{ description: string; hours: number; hourly_rate: number; amount: number }>>([]);
   const [taxRate, setTaxRate] = useState<number>(10);
   const [discount, setDiscount] = useState<number>(0);
 

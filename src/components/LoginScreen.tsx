@@ -9,10 +9,6 @@ import {
   Eye,
   EyeOff,
   AlertCircle,
-  Car,
-  Wrench,
-  CheckCircle2,
-  Sparkles,
 } from 'lucide-react';
 
 interface LoginScreenProps {
@@ -20,8 +16,8 @@ interface LoginScreenProps {
 }
 
 export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess }) => {
-  const [username, setUsername] = useState('Sajol');
-  const [password, setPassword] = useState('990088');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -43,12 +39,6 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess }) => {
     } finally {
       setIsLoading(false);
     }
-  };
-
-  const handleFillAdminCredentials = () => {
-    setUsername('Sajol');
-    setPassword('990088');
-    setErrorMsg(null);
   };
 
   return (
@@ -75,31 +65,6 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess }) => {
           </div>
         </div>
 
-        {/* Quick Admin Credentials Callout */}
-        <div className="mt-5 p-3.5 bg-blue-950/50 border border-blue-800/60 rounded-2xl flex flex-col gap-2">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold text-blue-300 uppercase tracking-wider flex items-center gap-1">
-              <Sparkles className="w-3.5 h-3.5 text-blue-400" />
-              Main Administrator Credentials:
-            </span>
-            <button
-              type="button"
-              onClick={handleFillAdminCredentials}
-              className="text-[10px] font-bold text-blue-400 hover:text-blue-300 underline cursor-pointer"
-            >
-              Autofill
-            </button>
-          </div>
-          <div className="flex justify-between items-center text-xs font-mono bg-slate-900/80 p-2 rounded-xl border border-blue-900/40">
-            <span className="text-slate-300">
-              Username: <strong className="text-white">Sajol</strong>
-            </span>
-            <span className="text-slate-300">
-              Password: <strong className="text-white">990088</strong>
-            </span>
-          </div>
-        </div>
-
         {/* Error Alert */}
         {errorMsg && (
           <div className="mt-4 p-3 bg-red-950/60 border border-red-800/80 rounded-xl text-red-300 text-xs flex items-center gap-2">
@@ -121,7 +86,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess }) => {
                 required
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder="Enter Sajol or staff username"
+                placeholder="Enter username or email"
                 className="w-full pl-10 pr-4 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-white text-xs font-medium focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
               />
             </div>

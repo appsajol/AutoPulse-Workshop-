@@ -122,6 +122,22 @@ export const UserManagementTab: React.FC<UserManagementTabProps> = ({ currentUse
           email: email.trim() || `${username.toLowerCase()}@autopulse.workshop`,
           status,
         });
+
+        // If newly created user has role Mechanic, register into technician roster
+        if (role === 'Mechanic') {
+          const mechs = await workshopService.getMechanics();
+          const exists = mechs.some((m) => m.name.toLowerCase() === name.trim().toLowerCase());
+          if (!exists) {
+            await workshopService.addMechanic({
+              name: name.trim(),
+              specialty: 'Certified Automotive Technician',
+              phone: phone.trim() || 'N/A',
+              experience_years: 5,
+              status: 'available',
+            });
+          }
+        }
+
         setFormSuccess(`New staff account "${username}" created!`);
       }
 

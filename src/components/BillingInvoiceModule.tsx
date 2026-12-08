@@ -157,11 +157,15 @@ export const BillingInvoiceModule: React.FC<BillingInvoiceModuleProps> = ({
             onChange={(e) => setSelectedJobCardId(e.target.value)}
             className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold text-blue-700 focus:ring-2 focus:ring-blue-500"
           >
-            {jobCards.map((jc) => (
-              <option key={jc.id} value={jc.id}>
-                {jc.job_card_no} — {jc.vehicle?.registration_no} ({jc.vehicle?.make} {jc.vehicle?.model}) • {jc.status} • Total: ${jc.grand_total.toFixed(2)}
-              </option>
-            ))}
+            {jobCards.length === 0 ? (
+              <option value="">-- No Active or Closed Job Cards --</option>
+            ) : (
+              jobCards.map((jc) => (
+                <option key={jc.id} value={jc.id}>
+                  {jc.job_card_no} — {jc.vehicle?.registration_no} ({jc.vehicle?.make} {jc.vehicle?.model}) • {jc.status} • Total: ${jc.grand_total.toFixed(2)}
+                </option>
+              ))
+            )}
           </select>
         </div>
 
@@ -208,7 +212,17 @@ export const BillingInvoiceModule: React.FC<BillingInvoiceModuleProps> = ({
       {/* =========================================================================
           PRINT-READY INVOICE / BILL DOCUMENT (Visible both on screen and in print)
           ========================================================================= */}
-      {currentJobCard && (
+      {!currentJobCard ? (
+        <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center max-w-xl mx-auto shadow-2xs print:hidden">
+          <Receipt className="w-12 h-12 text-slate-300 mx-auto mb-3" />
+          <h3 className="font-bold text-base text-slate-800">No Job Card Selected for Billing</h3>
+          <p className="text-xs text-slate-500 mt-1.5 max-w-md mx-auto leading-relaxed">
+            {jobCards.length === 0
+              ? 'No Job Cards exist in the database yet. Once you intake a vehicle and create a Job Card, itemized billing, labor breakdown, parts summary, and printable tax invoices will be generated here.'
+              : 'Please select a Job Card from the selector above to preview the complete itemized bill and print customer invoice.'}
+          </p>
+        </div>
+      ) : (
         <div
           id="printable-bill"
           className="bg-white border border-slate-200 rounded-2xl shadow-sm p-8 sm:p-10 max-w-4xl mx-auto print:border-none print:shadow-none print:p-0 print:max-w-none text-slate-900"

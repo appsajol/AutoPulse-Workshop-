@@ -126,13 +126,27 @@ export const SupabaseConfigModal: React.FC<SupabaseConfigModalProps> = ({
     }
   };
 
-  const handleResetSeedData = async () => {
-    if (confirm('Reset workshop data to realistic default seed vehicles, parts, and job cards?')) {
+  const handleWipeData = async () => {
+    if (confirm('Are you sure you want to wipe all operational data (customers, vehicles, job cards, parts, transactions)? The Main Admin account (Sajol) and staff accounts will be preserved.')) {
       setIsResetting(true);
       try {
-        await workshopService.resetToDemoData();
+        await workshopService.wipeAllOperationalData();
         onRefreshData();
-        alert('Workshop database reset to initial realistic seed data!');
+        alert('All operational data wiped. Workshop database is now on a fresh clean production slate!');
+        onClose();
+      } finally {
+        setIsResetting(false);
+      }
+    }
+  };
+
+  const handleLoadDemoData = async () => {
+    if (confirm('Load sample vehicles, parts, and technicians for testing or demonstration?')) {
+      setIsResetting(true);
+      try {
+        await workshopService.loadDemoSampleData();
+        onRefreshData();
+        alert('Sample demo fixtures loaded successfully!');
         onClose();
       } finally {
         setIsResetting(false);
@@ -476,21 +490,39 @@ export const SupabaseConfigModal: React.FC<SupabaseConfigModalProps> = ({
           {/* TAB 5: DATA MAINTENANCE */}
           {activeTab === 'maintenance' && (
             <div className="space-y-4">
-              <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
+              <div className="p-4 bg-red-50 border border-red-200 rounded-xl space-y-3">
                 <div>
-                  <h4 className="font-bold text-slate-800 text-sm">Reset Sample Workshop Data</h4>
-                  <p className="text-slate-500 text-[11px] mt-0.5">
-                    Re-populates the database with realistic sample customers, vehicles, mechanics, inventory items, and test job cards.
+                  <h4 className="font-bold text-red-900 text-sm">Wipe All Operational Data (Production Clean Slate)</h4>
+                  <p className="text-red-700 text-[11px] mt-0.5 leading-relaxed">
+                    Clears all customers, vehicles, job cards, parts, and stock transactions. Preserves the Main Admin account (Sajol) and internal staff users.
                   </p>
                 </div>
                 <button
                   type="button"
-                  onClick={handleResetSeedData}
+                  onClick={handleWipeData}
                   disabled={isResetting}
-                  className="px-4 py-2 bg-red-600 hover:bg-red-500 text-white font-bold rounded-xl text-xs shadow-xs transition-colors flex items-center gap-1.5"
+                  className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl text-xs shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
-                  {isResetting ? 'Resetting Data...' : 'Reset to Sample Data'}
+                  {isResetting ? 'Processing...' : 'Wipe Operational Data'}
+                </button>
+              </div>
+
+              <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
+                <div>
+                  <h4 className="font-bold text-slate-800 text-sm">Load Optional Sample Fixtures</h4>
+                  <p className="text-slate-500 text-[11px] mt-0.5 leading-relaxed">
+                    Loads sample vehicles, parts, and technicians for testing or demonstration purposes.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleLoadDemoData}
+                  disabled={isResetting}
+                  className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-xl text-xs shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                >
+                  <Zap className="w-3.5 h-3.5 text-amber-400" />
+                  {isResetting ? 'Loading...' : 'Load Sample Demo Fixtures'}
                 </button>
               </div>
             </div>

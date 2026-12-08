@@ -18,6 +18,10 @@ import {
   INITIAL_JOB_CARDS,
   INITIAL_STOCK_TRANSACTIONS,
   INITIAL_WORKSHOP_USERS,
+  DEMO_SAMPLE_CUSTOMERS,
+  DEMO_SAMPLE_VEHICLES,
+  DEMO_SAMPLE_MECHANICS,
+  DEMO_SAMPLE_PARTS,
 } from '../data/seedData';
 
 // LocalStorage keys
@@ -150,8 +154,43 @@ export const testSupabaseConnection = async (
   }
 };
 
-// Helper to initialize local storage with realistic sample data
+// Production Wipe Migration Flag
+const PROD_CLEAN_VERSION = 'autopulse_prod_clean_v3_ready';
+
+// Helper to initialize local storage cleanly for live production use
 const initLocalStorageIfEmpty = () => {
+  if (typeof window === 'undefined') return;
+
+  const currentVersion = localStorage.getItem('autopulse_prod_wipe_flag');
+  if (currentVersion !== PROD_CLEAN_VERSION) {
+    // Clean wipe all operational dummy data
+    localStorage.setItem(KEYS.CUSTOMERS, JSON.stringify(INITIAL_CUSTOMERS));
+    localStorage.setItem(KEYS.VEHICLES, JSON.stringify(INITIAL_VEHICLES));
+    localStorage.setItem(KEYS.MECHANICS, JSON.stringify(INITIAL_MECHANICS));
+    localStorage.setItem(KEYS.PARTS, JSON.stringify(INITIAL_PARTS));
+    localStorage.setItem(KEYS.JOB_CARDS, JSON.stringify(INITIAL_JOB_CARDS));
+    localStorage.setItem(KEYS.TRANSACTIONS, JSON.stringify(INITIAL_STOCK_TRANSACTIONS));
+
+    // Ensure Sajol is configured as the active Main Administrator
+    const mainAdmin: WorkshopUser = {
+      id: 'u1000000-0000-0000-0000-000000000001',
+      name: 'Sajol',
+      username: 'Sajol',
+      email: 'sajol@autopulse.workshop',
+      password: '990088',
+      role: 'Admin',
+      status: 'active',
+      phone: '+1 (800) 555-7857',
+      is_main_admin: true,
+      created_at: new Date().toISOString(),
+      last_login: new Date().toISOString(),
+    };
+    localStorage.setItem(KEYS.USERS, JSON.stringify([mainAdmin]));
+    localStorage.setItem(KEYS.CURRENT_USER, JSON.stringify(mainAdmin));
+    localStorage.setItem('autopulse_prod_wipe_flag', PROD_CLEAN_VERSION);
+    return;
+  }
+
   if (!localStorage.getItem(KEYS.CUSTOMERS)) {
     localStorage.setItem(KEYS.CUSTOMERS, JSON.stringify(INITIAL_CUSTOMERS));
   }
@@ -171,7 +210,7 @@ const initLocalStorageIfEmpty = () => {
     localStorage.setItem(KEYS.TRANSACTIONS, JSON.stringify(INITIAL_STOCK_TRANSACTIONS));
   }
   
-  // Initialize users and ensure Main Admin Sajol always exists
+  // Ensure Main Admin Sajol always exists
   const rawUsers = localStorage.getItem(KEYS.USERS);
   let usersList: WorkshopUser[] = rawUsers ? JSON.parse(rawUsers) : [];
   const sajolExists = usersList.some((u) => u.username.toLowerCase() === 'sajol');
@@ -190,7 +229,7 @@ const initLocalStorageIfEmpty = () => {
       created_at: new Date().toISOString(),
       last_login: new Date().toISOString(),
     };
-    usersList = [mainAdmin, ...(usersList.length > 0 ? usersList : INITIAL_WORKSHOP_USERS.slice(1))];
+    usersList = [mainAdmin, ...usersList];
     localStorage.setItem(KEYS.USERS, JSON.stringify(usersList));
   }
 
@@ -224,22 +263,39 @@ const broadcastLocalChange = (table: string, event: 'INSERT' | 'UPDATE' | 'DELET
 // UNIFIED DATA SERVICE (Supabase + High-Fidelity Local Persistence)
 // =========================================================================
 export const workshopService = {
-  // Reset all data to factory realistic seed state
-  resetToDemoData: async (): Promise<void> => {
-    localStorage.setItem(KEYS.CUSTOMERS, JSON.stringify(INITIAL_CUSTOMERS));
-    localStorage.setItem(KEYS.VEHICLES, JSON.stringify(INITIAL_VEHICLES));
-    localStorage.setItem(KEYS.MECHANICS, JSON.stringify(INITIAL_MECHANICS));
-    localStorage.setItem(KEYS.PARTS, JSON.stringify(INITIAL_PARTS));
-    localStorage.setItem(KEYS.JOB_CARDS, JSON.stringify(INITIAL_JOB_CARDS));
-    localStorage.setItem(KEYS.TRANSACTIONS, JSON.stringify(INITIAL_STOCK_TRANSACTIONS));
+  // Wipe all operational records to a completely clean production slate
+  wipeAllOperationalData: async (): Promise<void> => {
+    localStorage.setItem(KEYS.CUSTOMERS, JSON.stringify([]));
+    localStorage.setItem(KEYS.VEHICLES, JSON.stringify([]));
+    localStorage.setItem(KEYS.MECHANICS, JSON.stringify([]));
+    localStorage.setItem(KEYS.PARTS, JSON.stringify([]));
+    localStorage.setItem(KEYS.JOB_CARDS, JSON.stringify([]));
+    localStorage.setItem(KEYS.TRANSACTIONS, JSON.stringify([]));
 
-    const client = getSupabaseClient();
-    if (client) {
-      // Broadcast notice
-      console.log('Resetting local cache. Note: Live Supabase data remains intact in cloud.');
-    }
     broadcastLocalChange('job_cards', 'UPDATE', null);
     broadcastLocalChange('parts', 'UPDATE', null);
+    broadcastLocalChange('vehicles', 'UPDATE', null);
+    broadcastLocalChange('customers', 'UPDATE', null);
+  },
+
+  // Reset to production clean baseline
+  resetToDemoData: async (): Promise<void> => {
+    await workshopService.wipeAllOperationalData();
+  },
+
+  // Optional: Load sample demo fixtures for demonstration
+  loadDemoSampleData: async (): Promise<void> => {
+    localStorage.setItem(KEYS.CUSTOMERS, JSON.stringify(DEMO_SAMPLE_CUSTOMERS));
+    localStorage.setItem(KEYS.VEHICLES, JSON.stringify(DEMO_SAMPLE_VEHICLES));
+    localStorage.setItem(KEYS.MECHANICS, JSON.stringify(DEMO_SAMPLE_MECHANICS));
+    localStorage.setItem(KEYS.PARTS, JSON.stringify(DEMO_SAMPLE_PARTS));
+    localStorage.setItem(KEYS.JOB_CARDS, JSON.stringify([]));
+    localStorage.setItem(KEYS.TRANSACTIONS, JSON.stringify([]));
+
+    broadcastLocalChange('job_cards', 'UPDATE', null);
+    broadcastLocalChange('parts', 'UPDATE', null);
+    broadcastLocalChange('vehicles', 'UPDATE', null);
+    broadcastLocalChange('customers', 'UPDATE', null);
   },
 
   // --- CUSTOMERS ---
@@ -354,6 +410,64 @@ export const workshopService = {
         console.warn('Supabase mechanic status update failed:', e);
       }
     }
+  },
+
+  addMechanic: async (data: Omit<Mechanic, 'id'>): Promise<Mechanic> => {
+    const newMechanic: Mechanic = {
+      ...data,
+      id: crypto.randomUUID(),
+    };
+    const current = await workshopService.getMechanics();
+    const updated = [...current, newMechanic];
+    localStorage.setItem(KEYS.MECHANICS, JSON.stringify(updated));
+
+    const client = getSupabaseClient();
+    if (client) {
+      try {
+        await client.from('mechanics').insert([newMechanic]);
+      } catch (e) {
+        console.warn('Supabase mechanic insert failed:', e);
+      }
+    }
+    broadcastLocalChange('mechanics', 'INSERT', newMechanic);
+    return newMechanic;
+  },
+
+  updateMechanic: async (id: string, updates: Partial<Mechanic>): Promise<Mechanic> => {
+    const current = await workshopService.getMechanics();
+    const index = current.findIndex((m) => m.id === id);
+    if (index === -1) throw new Error('Mechanic not found');
+
+    const updated = { ...current[index], ...updates };
+    current[index] = updated;
+    localStorage.setItem(KEYS.MECHANICS, JSON.stringify(current));
+
+    const client = getSupabaseClient();
+    if (client) {
+      try {
+        await client.from('mechanics').update(updates).eq('id', id);
+      } catch (e) {
+        console.warn('Supabase mechanic update failed:', e);
+      }
+    }
+    broadcastLocalChange('mechanics', 'UPDATE', updated);
+    return updated;
+  },
+
+  deleteMechanic: async (id: string): Promise<void> => {
+    const current = await workshopService.getMechanics();
+    const updated = current.filter((m) => m.id !== id);
+    localStorage.setItem(KEYS.MECHANICS, JSON.stringify(updated));
+
+    const client = getSupabaseClient();
+    if (client) {
+      try {
+        await client.from('mechanics').delete().eq('id', id);
+      } catch (e) {
+        console.warn('Supabase mechanic delete failed:', e);
+      }
+    }
+    broadcastLocalChange('mechanics', 'DELETE', { id });
   },
 
   // --- PARTS MASTER & INVENTORY ---

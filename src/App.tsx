@@ -425,6 +425,7 @@ export default function App() {
                   onSelectPrintJobCard={(card) => setPrintJobCard(card)}
                   onSelectIssueParts={handleSelectIssueParts}
                   onSelectBill={handleSelectBill}
+                  onRefreshData={loadAllData}
                 />
               )}
 
