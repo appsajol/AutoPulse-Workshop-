@@ -1,0 +1,6 @@
+{
+  "name": "AutoPulse Workshop Management System",
+  "description": "Production-ready Vehicle Workshop Management, Inventory, Parts Issue, and Billing System powered by Supabase with live stock tracking and printable Job Cards.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
